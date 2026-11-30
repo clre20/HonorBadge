@@ -1,14 +1,7 @@
 package clre20.honorBadge.update;
 
 import clre20.honorBadge.HonorBadge;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 
@@ -24,9 +17,6 @@ public final class UpdateChecker {
 
     public static final String REPO = "clre20/HonorBadge";
     public static final String RELEASES_URL = "https://github.com/" + REPO + "/releases";
-    /** 可用 JVM 參數 -Dhonorbadge.update-api=<網址> 改成測試用的伺服器，平常不需要設定。 */
-    private static final String API_URL = System.getProperty("honorbadge.update-api",
-            "https://api.github.com/repos/" + REPO + "/releases/latest");
     private static final long CACHE_MILLIS = 10 * 60 * 1000L;
     private static final long FAIL_CACHE_MILLIS = 60 * 1000L;
 
@@ -36,7 +26,6 @@ public final class UpdateChecker {
     }
 
     private final HonorBadge plugin;
-    private final HttpClient client;
     private final ExecutorService netExecutor;
     private final String current;
 
@@ -48,11 +37,6 @@ public final class UpdateChecker {
         this.plugin = plugin;
         this.current = plugin.getPluginMeta().getVersion();
         this.netExecutor = netExecutor;
-        this.client = HttpClient.newBuilder()
-                .executor(netExecutor)
-                .connectTimeout(Duration.ofSeconds(10))
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .build();
     }
 
     public String currentVersion() {
@@ -70,14 +54,9 @@ public final class UpdateChecker {
         if (inFlight != null) {
             return inFlight;
         }
-        HttpRequest request = HttpRequest.newBuilder(URI.create(API_URL))
-                .timeout(Duration.ofSeconds(15))
-                .header("Accept", "application/vnd.github+json")
-                .header("User-Agent", "HonorBadge/" + current)
-                .GET()
-                .build();
-        CompletableFuture<Result> future = client.sendAsync(request, HttpResponse.BodyHandlers.ofString())
-                .thenApplyAsync(this::parse, netExecutor)
+        // 讀 github.com 的轉址取得最新版本（不走 API，不受每小時 60 次限制）
+        CompletableFuture<Result> future = UpdateLookup.latest(REPO, "HonorBadge/" + current)
+                .thenApply(this::toResult)
                 .exceptionally(e -> new Result(Status.FAILED, current, null, RELEASES_URL,
                         e.getCause() != null ? e.getCause().toString() : e.toString()));
         inFlight = future;
@@ -91,23 +70,13 @@ public final class UpdateChecker {
         return future;
     }
 
-    private Result parse(HttpResponse<String> response) {
-        if (response.statusCode() == 404) {
+    private Result toResult(String latest) {
+        if (latest == null || latest.isBlank()) {
             return new Result(Status.NO_RELEASE, current, null, RELEASES_URL, null);
         }
-        if (response.statusCode() != 200) {
-            return new Result(Status.FAILED, current, null, RELEASES_URL, "HTTP " + response.statusCode());
-        }
-        JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
-        String tag = json.has("tag_name") ? json.get("tag_name").getAsString() : null;
-        String url = json.has("html_url") ? json.get("html_url").getAsString() : RELEASES_URL;
-        if (tag == null || tag.isBlank()) {
-            return new Result(Status.NO_RELEASE, current, null, RELEASES_URL, null);
-        }
-        String latest = stripV(tag);
         int cmp = compare(stripV(current), latest);
         Status status = cmp < 0 ? Status.OUTDATED : cmp > 0 ? Status.DEV_NEWER : Status.LATEST;
-        return new Result(status, current, latest, url, null);
+        return new Result(status, current, latest, RELEASES_URL + "/tag/v" + latest, null);
     }
 
     static String stripV(String version) {

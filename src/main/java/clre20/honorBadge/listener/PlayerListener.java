@@ -42,7 +42,9 @@ public final class PlayerListener implements Listener {
         plugin.players().handleJoin(player);
         plugin.nativeDisplay().refresh(player.getUniqueId());
 
-        if (plugin.settings().notifyOnJoin() && player.hasPermission("honorbadge.version")) {
+        // 有 HttpHub 時由它統一提醒，避免重複；關閉檢查更新時也不提醒
+        if (plugin.settings().notifyOnJoin() && plugin.settings().checkOnStartup() && player.hasPermission("honorbadge.version")
+                && !plugin.getServer().getPluginManager().isPluginEnabled("HttpHub")) {
             UUID uuid = player.getUniqueId();
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (Bukkit.getPlayer(uuid) == null) {
