@@ -27,6 +27,7 @@ public final class MessageManager {
     public void load() {
         defaults = YamlUpdater.loadDefaults(plugin, "messages.yml");
         yaml = YamlUpdater.loadAndUpdate(plugin, "messages.yml", "messages-version");
+        ConsoleText.bind(yaml);
     }
 
     // ---------- 原始文字 ----------

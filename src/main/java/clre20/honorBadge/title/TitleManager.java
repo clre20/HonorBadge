@@ -43,7 +43,7 @@ public final class TitleManager {
     public void load() {
         titles.clear();
         if (!folder.exists() && !folder.mkdirs()) {
-            plugin.getLogger().warning("無法建立 data 資料夾");
+            plugin.getLogger().warning(clre20.honorBadge.config.ConsoleText.t("folder-failed", "folder", "data"));
         }
         File[] files = folder.listFiles((dir, name) -> name.endsWith(".yml"));
         if (files != null) {

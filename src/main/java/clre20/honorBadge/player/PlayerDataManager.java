@@ -56,7 +56,7 @@ public final class PlayerDataManager {
 
     public void start() {
         if (!folder.exists() && !folder.mkdirs()) {
-            plugin.getLogger().warning("無法建立 playerdata 資料夾");
+            plugin.getLogger().warning(clre20.honorBadge.config.ConsoleText.t("folder-failed", "folder", "playerdata"));
         }
         // 支援插件熱重載：已在線上的玩家直接載入
         for (Player p : Bukkit.getOnlinePlayers()) {
@@ -104,7 +104,7 @@ public final class PlayerDataManager {
         try {
             loadAsync(uuid, name).get(10, TimeUnit.SECONDS);
         } catch (Exception e) {
-            plugin.getLogger().warning("載入玩家 " + name + " 的資料逾時，將在進服後重試");
+            plugin.getLogger().warning(clre20.honorBadge.config.ConsoleText.t("player-load-timeout", "player", name));
         }
     }
 

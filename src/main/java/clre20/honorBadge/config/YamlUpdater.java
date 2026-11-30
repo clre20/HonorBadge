@@ -39,7 +39,7 @@ public final class YamlUpdater {
         try {
             user.load(file);
         } catch (Exception e) {
-            plugin.getLogger().log(Level.SEVERE, fileName + " 格式錯誤，本次改用預設值：" + e.getMessage());
+            plugin.getLogger().log(Level.SEVERE, ConsoleText.t("yaml-broken", "file", fileName, "error", e.getMessage()));
             return defaults;
         }
 
@@ -54,7 +54,7 @@ public final class YamlUpdater {
                 plugin.getLogger().info(plugin.console("console.config-backup",
                         Map.of("file", fileName, "backup", backup.getName())));
             } catch (IOException e) {
-                plugin.getLogger().log(Level.WARNING, "備份 " + fileName + " 失敗", e);
+                plugin.getLogger().log(Level.WARNING, ConsoleText.t("yaml-backup-failed", "file", fileName), e);
             }
             user.set(versionKey, defaultVersion);
             changed = true;
@@ -67,7 +67,7 @@ public final class YamlUpdater {
                 user.save(file);
                 plugin.getLogger().info(plugin.console("console.config-updated", Map.of("file", fileName)));
             } catch (IOException e) {
-                plugin.getLogger().log(Level.WARNING, "寫回 " + fileName + " 失敗", e);
+                plugin.getLogger().log(Level.WARNING, ConsoleText.t("yaml-save-failed", "file", fileName), e);
             }
         }
         user.setDefaults(defaults);
@@ -81,7 +81,7 @@ public final class YamlUpdater {
                 defaults.load(new InputStreamReader(in, StandardCharsets.UTF_8));
             }
         } catch (Exception e) {
-            plugin.getLogger().log(Level.SEVERE, "讀取內建 " + fileName + " 失敗", e);
+            plugin.getLogger().log(Level.SEVERE, ConsoleText.t("yaml-builtin-unreadable", "file", fileName), e);
         }
         return defaults;
     }

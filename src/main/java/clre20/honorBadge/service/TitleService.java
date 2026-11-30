@@ -102,7 +102,7 @@ public final class TitleService {
     }
 
     private void fail(CommandSender sender, Throwable error) {
-        plugin.getLogger().log(Level.WARNING, "HonorBadge 操作失敗", error);
+        plugin.getLogger().log(Level.WARNING, clre20.honorBadge.config.ConsoleText.t("operation-failed"), error);
         plugin.messages().send(sender, "general.failed");
     }
 }

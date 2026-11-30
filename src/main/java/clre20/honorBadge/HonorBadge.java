@@ -49,6 +49,7 @@ public final class HonorBadge extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        clre20.honorBadge.config.ConsoleText.init(this);
         io = Executors.newSingleThreadExecutor(namedThread("HonorBadge-IO"));
 
         keys = new Keys(this);
@@ -124,7 +125,7 @@ public final class HonorBadge extends JavaPlugin {
             io.shutdown();
             try {
                 if (!io.awaitTermination(10, TimeUnit.SECONDS)) {
-                    getLogger().warning("等待檔案寫入逾時");
+                    getLogger().warning(clre20.honorBadge.config.ConsoleText.t("io-timeout"));
                 }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
@@ -156,7 +157,7 @@ public final class HonorBadge extends JavaPlugin {
         try {
             io.submit(() -> { }).get(5, TimeUnit.SECONDS);
         } catch (Exception e) {
-            getLogger().log(Level.WARNING, "等待檔案寫入逾時", e);
+            getLogger().log(Level.WARNING, clre20.honorBadge.config.ConsoleText.t("io-timeout"), e);
         }
     }
 

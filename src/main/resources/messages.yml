@@ -76,6 +76,14 @@ console:
   title-load-failed: "讀取稱號檔案 {file} 失敗：{error}"
   player-load-failed: "讀取玩家資料 {file} 失敗：{error}"
   save-failed: "寫入檔案 {file} 失敗：{error}"
+  io-timeout: "等待檔案寫入逾時"
+  yaml-broken: "{file} 格式錯誤，這次改用預設值：{error}"
+  yaml-backup-failed: "備份 {file} 失敗"
+  yaml-save-failed: "寫回 {file} 失敗"
+  yaml-builtin-unreadable: "讀取內建的 {file} 失敗"
+  folder-failed: "無法建立 {folder} 資料夾"
+  player-load-timeout: "載入玩家 {player} 的資料逾時，會在進服後重試"
+  operation-failed: "HonorBadge 操作失敗"
 
 reload:
   done: "{prefix}&a已重新載入設定與 {count} 個稱號。"
