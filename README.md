@@ -1,6 +1,6 @@
 # HonorBadge
 
-HonorBadge 是一款專為 Paper伺服器設計的稱號系統。管理員透過箱子介面建立、編輯與發放稱號，玩家在介面中點一下即可切換。本插件不直接搶佔 Tab 列表、頭頂名稱或聊天格式，而是提供 PlaceholderAPI 變數交給 TAB、LPC 等插件顯示，避免與既有插件互相覆蓋。
+HonorBadge 是一款專為 Paper 伺服器設計的稱號系統。管理員透過箱子介面建立、編輯與發放稱號，玩家在介面中點一下即可切換。本插件不直接搶佔 Tab 列表、頭頂名稱或聊天格式，而是提供 PlaceholderAPI 變數交給 TAB、LPC 等插件顯示，避免與既有插件互相覆蓋。
 
 
 > **版本檢查提示**：若伺服器有安裝 [HttpHub](https://github.com/clre20/HttpHub)，本插件自動由 HttpHub 集中處理版本檢查與管理員登入通知，避免各插件自開連線與背景執行緒。
@@ -24,7 +24,7 @@ HonorBadge 是一款專為 Paper伺服器設計的稱號系統。管理員透過
   * 刪除稱號時會從所有持有者身上移除，正在使用的玩家自動卸下。
 * **效能與資料安全**：
   * 線上玩家資料放在記憶體，變更以髒資料標記，定時批次寫入、離線與關服時存檔。
-  * 檔案讀寫集中在單一 I/O 執行緒，更新檢查使用單一網路執行緒，不會無限制增加執行緒。
+  * 檔案讀寫集中在單一 I/O 執行緒；更新檢查只在查詢時用一條虛擬執行緒，沒有常駐的網路執行緒。
   * 寫檔採「先寫暫存檔再取代」，避免關服時寫到一半造成損毀。
 * **設定檔自動補齊**：
   * 啟動與 `/hb reload` 時，自動比對 `config.yml` 與 `messages.yml`，補上缺少的項目並保留原本的值；版本不同時先備份成 `.bak`。
@@ -110,6 +110,23 @@ group-formats:
 ### 4. 沒有 TAB／聊天插件的伺服器
 將 `config.yml` 的 `native-display` 中 `chat`、`tab`、`nametag` 改為 `true`，由 HonorBadge 自己顯示稱號。已安裝 TAB 時請保持關閉，否則會被 TAB 的 anti-override 擋下。
 
+## 設定檔
+
+`config.yml` 主要項目：
+
+| 項目 | 說明 |
+| :--- | :--- |
+| `update-checker.check-on-startup`、`update-checker.notify-on-join` | 版本檢查 |
+| `title-format` | 稱號外框，`{title}` 會換成稱號本身 |
+| `id-color` | 稱號後方玩家 ID 的顏色 |
+| `display-fallback.*` | 沒戴稱號時 `%honorbadge_display%` 顯示的文字，可分組 |
+| `native-display.*` | 由 HonorBadge 自己在聊天、Tab 列表、頭頂顯示稱號（有 TAB 等插件時請保持關閉） |
+| `chat-input.*` | 聊天輸入的逾時、取消字、清除字與說明分行符號 |
+| `title-limits.max-length` | 稱號顯示名稱去掉顏色後的最大字數 |
+| `autosave-interval` | 玩家資料定時存檔的間隔（秒） |
+| `sounds.*` | 介面音效 |
+| `gui-items.*` | 介面按鈕使用的物品 |
+
 ## 檔案位置
 
 | 路徑 | 說明 |
@@ -127,12 +144,13 @@ group-formats:
 * 基岩版（Geyser）玩家可正常操作介面；HEX 與漸層會被轉成最接近的基本色。
 
 
+---
+
 # HonorBadge
 
+HonorBadge is a title (badge) system for Paper servers. Admins create, edit and grant titles through chest GUIs, and players switch titles with a single click. Instead of taking over the tab list, name tags or chat format, the plugin provides PlaceholderAPI placeholders so plugins such as TAB and LPC can display titles without overriding each other.
 
-> **Update Checker**: When [HttpHub](https://github.com/clre20/HttpHub) is installed, update checks and operator login alerts are handled centrally by HttpHub via virtual threads, preventing redundant background connections.
-
-HonorBadge is a title (badge) system designed for Paper servers. Administrators create, edit, and grant titles through chest GUIs, and players switch titles with a single click. Instead of taking over the tab list, name tags, or chat format, the plugin exposes PlaceholderAPI placeholders so that plugins such as TAB and LPC can display titles without overriding each other.
+> **Update Checker**: When [HttpHub](https://github.com/clre20/HttpHub) is installed, update checks and admin join notices are handled centrally by HttpHub, so each plugin doesn't open its own connections and background threads.
 
 ## Features
 
@@ -153,7 +171,7 @@ HonorBadge is a title (badge) system designed for Paper servers. Administrators 
   * Deleting a title removes it from every holder and unequips it automatically.
 * **Performance & Data Safety**:
   * Online player data lives in memory; changes are flagged dirty and written in batches on a timer, on quit, and on shutdown.
-  * All file I/O runs on a single I/O thread and update checks on a single network thread — no thread explosion.
+  * All file I/O runs on a single I/O thread; update checks use one virtual thread only while checking, with no resident network thread.
   * Files are written to a temp file and then swapped in, so a crash mid-write cannot corrupt data.
 * **Automatic Config Completion**:
   * On startup and `/hb reload`, missing keys in `config.yml` and `messages.yml` are added while keeping your values; a `.bak` backup is made when the version changes.
@@ -199,6 +217,71 @@ The primary command for this plugin is `/honorbadge`.
 | `%honorbadge_count%` | Number of owned titles |
 | `%honorbadge_display%` | Title when equipped, otherwise `display-fallback.default` |
 | `%honorbadge_display_<name>%` | Same, but falls back to `display-fallback.<name>` |
+
+## Usage Examples
+
+### 1. Create and grant a title
+1. As an admin, run in game:
+   ```bash
+   /hb create warlord
+   ```
+2. In the GUI click "Set display name" and type `<gradient:red:gold>Warlord</gradient>` in chat; set the icon, description and sort value if needed, then click "Save".
+3. Grant it from the console or in game (offline players work too):
+   ```bash
+   hb give warlord Steve
+   ```
+4. The player runs `/hb` and clicks the title to use it.
+
+### 2. Show it in the tab list and name tag with TAB
+`plugins/TAB/groups.yml`:
+```yaml
+_DEFAULT_:
+  tabprefix: "%honorbadge_display%"
+  tagprefix: "%honorbadge_display%"
+```
+Add to `placeholder-refresh-intervals` in `plugins/TAB/config.yml`:
+```yaml
+  '%honorbadge_display%': 500
+```
+
+### 3. Show it before chat messages with LPC
+`plugins/LPC/config.yml`:
+```yaml
+chat-format: "&7%honorbadge_display%&f{name} &8» &f{message}"
+group-formats:
+  admin: "%honorbadge_display_admin%&f{name} &8» &f{message}"
+  player: "%honorbadge_display_player%&f{name} &8» &f{message}"
+```
+Admins without a title show `display-fallback.admin`; once they equip one, the title is shown instead.
+
+### 4. Servers without TAB or a chat plugin
+Set `chat`, `tab` and `nametag` under `native-display` in `config.yml` to `true` so HonorBadge shows titles itself. Keep them off when TAB is installed, otherwise TAB's anti-override blocks them.
+
+## Configuration
+
+Main `config.yml` options:
+
+| Option | Description |
+| :--- | :--- |
+| `update-checker.check-on-startup`, `update-checker.notify-on-join` | Update checks |
+| `title-format` | Title frame; `{title}` is replaced with the title |
+| `id-color` | Color of the player ID after the title |
+| `display-fallback.*` | Text shown by `%honorbadge_display%` when no title is equipped, can be grouped |
+| `native-display.*` | Let HonorBadge show titles in chat, the tab list and name tags itself (keep off when TAB or similar plugins are installed) |
+| `chat-input.*` | Chat input timeout, cancel word, clear word and description line separator |
+| `title-limits.max-length` | Max length of a title name without colors |
+| `autosave-interval` | Player data auto-save interval (seconds) |
+| `sounds.*` | GUI sounds |
+| `gui-items.*` | Items used for GUI buttons |
+
+## File Locations
+
+| Path | Description |
+| :--- | :--- |
+| `plugins/HonorBadge/config.yml` | Settings |
+| `plugins/HonorBadge/messages.yml` | All displayed text |
+| `plugins/HonorBadge/data/<ID>.yml` | Title data |
+| `plugins/HonorBadge/playerdata/<UUID>.yml` | Titles each player owns and uses |
 
 ## Compatibility
 
