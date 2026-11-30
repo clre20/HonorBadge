@@ -3,7 +3,6 @@ package clre20.honorBadge.update;
 import clre20.honorBadge.HonorBadge;
 
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
 
 /**
  * 向 GitHub Releases 檢查更新。
@@ -26,17 +25,15 @@ public final class UpdateChecker {
     }
 
     private final HonorBadge plugin;
-    private final ExecutorService netExecutor;
     private final String current;
 
     private Result cached;
     private long cachedAt;
     private CompletableFuture<Result> inFlight;
 
-    public UpdateChecker(HonorBadge plugin, ExecutorService netExecutor) {
+    public UpdateChecker(HonorBadge plugin) {
         this.plugin = plugin;
         this.current = plugin.getPluginMeta().getVersion();
-        this.netExecutor = netExecutor;
     }
 
     public String currentVersion() {

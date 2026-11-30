@@ -33,7 +33,6 @@ public final class HonorBadge extends JavaPlugin {
 
     // 執行緒：檔案讀寫一條、網路一條，不會無限制增加
     private ExecutorService io;
-    private ExecutorService net;
 
     private Keys keys;
     private MessageManager messages;
@@ -51,7 +50,6 @@ public final class HonorBadge extends JavaPlugin {
     @Override
     public void onEnable() {
         io = Executors.newSingleThreadExecutor(namedThread("HonorBadge-IO"));
-        net = Executors.newSingleThreadExecutor(namedThread("HonorBadge-Net"));
 
         keys = new Keys(this);
         messages = new MessageManager(this);
@@ -67,7 +65,7 @@ public final class HonorBadge extends JavaPlugin {
         chatInput = new ChatInputManager(this);
         nativeDisplay = new NativeDisplay(this);
         titleService = new TitleService(this);
-        updates = new UpdateChecker(this, net);
+        updates = new UpdateChecker(this);
 
         Bukkit.getPluginManager().registerEvents(new MenuListener(this), this);
         Bukkit.getPluginManager().registerEvents(new PlayerListener(this), this);
@@ -134,9 +132,6 @@ public final class HonorBadge extends JavaPlugin {
         }
         if (players != null) {
             players.shutdown();
-        }
-        if (net != null) {
-            net.shutdownNow();
         }
     }
 
