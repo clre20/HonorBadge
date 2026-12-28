@@ -5,7 +5,7 @@
 # ==============================================
 
 # 設定檔版本，請勿修改（版本不同時會先備份成 config.yml.bak 再補齊）
-config-version: 1
+config-version: 2
 
 # 訊息開頭文字，messages.yml 裡的 {prefix} 會換成這裡的內容
 prefix: "&8[&6HonorBadge&8] &r"
@@ -31,6 +31,53 @@ display-fallback:
   default: "%luckperms_prefix%"
   admin: "&b&l✦ &3&l管理員 &b&l✦ "
   player: "&7&l✧ 冒險者 &7&l✧ "
+
+# 沒戴稱號時，%honorbadge_display% 後面自動接上身分的 ID 顏色（group-name-colors），
+# 讓 TAB 頭頂名牌的 ID 顏色跟著身分；戴了稱號時用稀有度的 name-color
+display-fallback-name-color: true
+
+# 稀有度：稱號檔（data/<ID>.yml）加上 rarity: <名稱> 就套用
+#   name-color：稱號後面 ID 的顏色（頭頂名牌只能用 16 色，請用 &0～&f）
+#   gradient：%honorbadge_name_gradient% 的 ID 漸層，HEX 顏色用冒號分隔，只寫一個就是單色
+#   badge：%honorbadge_badge% 的徽章字元，對應材質包字型裡的圖片
+rarity:
+  myth:
+    name-color: "&d"
+    gradient: "#5EF2FF:#B388FF:#FF7AE6"
+    badge: "\uE100"
+  legend:
+    name-color: "&6"
+    gradient: "#FFE082:#FF8F00"
+    badge: "\uE101"
+  epic:
+    name-color: "&5"
+    gradient: "#FF55FF"
+    badge: "\uE102"
+  rare:
+    name-color: "&b"
+    gradient: "#55FFFF"
+    badge: "\uE103"
+  fun:
+    name-color: "&e"
+    gradient: "#FFAA00:#FFFF55"
+    badge: "\uE104"
+
+# 沒戴稱號時的 ID 顏色，依身分（group-placeholder 的結果，預設是 LuckPerms 主要群組）
+group-placeholder: "%luckperms_primary_group_name%"
+group-name-colors:
+  owner: "&c"
+  technician: "&b"
+  planner: "&d"
+  admin: "&d"
+  builder: "&a"
+  aurorawalker: "&e"
+  default: "&f"
+
+# 沒戴稱號時的徽章：工作人員用 staff，其他人用 none
+badges:
+  staff-groups: [owner, technician, planner, admin, builder, aurorawalker]
+  staff: "\uE105"
+  none: "\uE106"
 
 # 原生顯示：由 HonorBadge 自己顯示稱號
 # 伺服器已有 TAB 或聊天格式插件時，請保持關閉，改用 PAPI 變數

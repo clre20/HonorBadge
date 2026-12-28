@@ -76,7 +76,8 @@ public final class TitleManager {
         List<String> lore = yaml.getStringList("lore");
         int sort = yaml.getInt("sort", 0);
         long created = parseTime(yaml.getString("created"));
-        return new Title(id, name, icon, lore, sort, created, format, idColor);
+        String rarity = yaml.getString("rarity");
+        return new Title(id, name, icon, lore, sort, created, format, plugin.settings().nameColorFor(rarity, idColor), rarity);
     }
 
     private static long parseTime(String text) {
@@ -121,6 +122,8 @@ public final class TitleManager {
 
     /** 儲存：記憶體立即更新，檔案在 I/O 執行緒寫入。 */
     public void save(Title title) {
+        // ID 顏色依稀有度重新套用（編輯介面建立的草稿只帶預設顏色）
+        title = title.withFormat(plugin.settings().titleFormat(), plugin.settings().nameColorFor(title.rarity(), plugin.settings().idColor()));
         titles.put(title.id(), title);
         rebuildSorted();
 
@@ -129,6 +132,9 @@ public final class TitleManager {
         yaml.set("icon", title.icon().name());
         yaml.set("lore", title.lore());
         yaml.set("sort", title.sort());
+        if (title.rarity() != null) {
+            yaml.set("rarity", title.rarity());
+        }
         yaml.set("created", OffsetDateTime.ofInstant(Instant.ofEpochMilli(title.created()), ZoneId.systemDefault()).toString());
         String content = yaml.saveToString();
         File file = new File(folder, title.id() + ".yml");

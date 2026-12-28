@@ -39,6 +39,18 @@ public final class ConfigManager {
     private String soundSuccess;
     private String soundFail;
 
+    /** 稀有度樣式：ID 顏色（傳統代碼）、ID 漸層（HEX 色，一個以上）、徽章字元。 */
+    public record RarityStyle(String nameColor, java.util.List<String> gradient, String badge) {}
+
+    private Map<String, RarityStyle> rarities;
+    private Map<String, String> groupColors;
+    private String groupColorDefault;
+    private java.util.Set<String> staffGroups;
+    private String badgeStaff;
+    private String badgeNone;
+    private String groupPlaceholder;
+    private boolean fallbackNameColor;
+
     public ConfigManager(HonorBadge plugin) {
         this.plugin = plugin;
     }
@@ -83,7 +95,56 @@ public final class ConfigManager {
         soundClick = yaml.getString("sounds.click", "ui.button.click");
         soundSuccess = yaml.getString("sounds.success", "entity.player.levelup");
         soundFail = yaml.getString("sounds.fail", "entity.villager.no");
+
+        Map<String, RarityStyle> rs = new HashMap<>();
+        ConfigurationSection rsec = yaml.getConfigurationSection("rarity");
+        if (rsec != null) {
+            for (String key : rsec.getKeys(false)) {
+                ConfigurationSection r = rsec.getConfigurationSection(key);
+                if (r == null) continue;
+                java.util.List<String> g = new java.util.ArrayList<>();
+                for (String c : r.getString("gradient", "").split("[:, ]+")) {
+                    if (c.matches("#?[0-9A-Fa-f]{6}")) g.add(c.startsWith("#") ? c : "#" + c);
+                }
+                rs.put(key.toLowerCase(), new RarityStyle(r.getString("name-color", "&f"), java.util.List.copyOf(g), r.getString("badge", "")));
+            }
+        }
+        rarities = Collections.unmodifiableMap(rs);
+
+        Map<String, String> gc = new HashMap<>();
+        ConfigurationSection gsec = yaml.getConfigurationSection("group-name-colors");
+        if (gsec != null) {
+            for (String key : gsec.getKeys(false)) gc.put(key.toLowerCase(), gsec.getString(key, "&f"));
+        }
+        groupColorDefault = gc.getOrDefault("default", "&f");
+        groupColors = Collections.unmodifiableMap(gc);
+        staffGroups = new java.util.HashSet<>();
+        for (String g : yaml.getStringList("badges.staff-groups")) staffGroups.add(g.toLowerCase());
+        badgeStaff = yaml.getString("badges.staff", "");
+        badgeNone = yaml.getString("badges.none", "");
+        groupPlaceholder = yaml.getString("group-placeholder", "%luckperms_primary_group_name%");
+        fallbackNameColor = yaml.getBoolean("display-fallback-name-color", true);
     }
+
+    /** 稀有度的 ID 顏色；沒有稀有度或沒有設定時用 def。 */
+    public String nameColorFor(String rarity, String def) {
+        RarityStyle s = rarity == null ? null : rarities.get(rarity.toLowerCase());
+        return s == null ? def : s.nameColor();
+    }
+
+    public RarityStyle rarity(String rarity) {
+        return rarity == null ? null : rarities.get(rarity.toLowerCase());
+    }
+
+    public String groupColor(String group) {
+        return group == null ? groupColorDefault : groupColors.getOrDefault(group.toLowerCase(), groupColorDefault);
+    }
+
+    public boolean isStaffGroup(String group) { return group != null && staffGroups.contains(group.toLowerCase()); }
+    public String badgeStaff() { return badgeStaff; }
+    public String badgeNone() { return badgeNone; }
+    public String groupPlaceholder() { return groupPlaceholder; }
+    public boolean fallbackNameColor() { return fallbackNameColor; }
 
     /** 介面按鈕物品，找不到時用備用物品。 */
     public Material guiItem(String key, Material fallback) {

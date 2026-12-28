@@ -17,6 +17,8 @@ public final class Title {
     private final List<String> lore;
     private final int sort;
     private final long created;
+    /** 稀有度（myth、legend、epic、rare、fun…），可為 null；決定 ID 顏色、ID 漸層與徽章。 */
+    private final String rarity;
 
     // 快取的顯示結果
     private final String idColor;
@@ -31,7 +33,12 @@ public final class Title {
     }
 
     public Title(String id, String displayName, Material icon, List<String> lore, int sort, long created, String titleFormat, String idColor) {
+        this(id, displayName, icon, lore, sort, created, titleFormat, idColor, null);
+    }
+
+    public Title(String id, String displayName, Material icon, List<String> lore, int sort, long created, String titleFormat, String idColor, String rarity) {
         this.id = id;
+        this.rarity = (rarity == null || rarity.isBlank()) ? null : rarity.toLowerCase();
         this.displayName = displayName;
         this.icon = icon;
         this.lore = List.copyOf(lore);
@@ -62,7 +69,7 @@ public final class Title {
     }
 
     public Title withFormat(String titleFormat, String idColor) {
-        return new Title(id, displayName, icon, lore, sort, created, titleFormat, idColor);
+        return new Title(id, displayName, icon, lore, sort, created, titleFormat, idColor, rarity);
     }
 
     public String id() { return id; }
@@ -72,6 +79,7 @@ public final class Title {
     public List<String> lore() { return lore; }
     public int sort() { return sort; }
     public long created() { return created; }
+    public String rarity() { return rarity; }
     public String idColor() { return idColor; }
     public Component nameComponent() { return nameComponent; }
     /** 套用 title-format 後的 Component。 */

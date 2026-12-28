@@ -21,6 +21,7 @@ public final class EditSession {
     private Material icon;
     private List<String> lore;
     private int sort;
+    private final String rarity;
 
     /** 正在切換介面或等待聊天輸入，此時關閉介面不算取消。 */
     private boolean transitioning;
@@ -35,17 +36,19 @@ public final class EditSession {
             this.icon = defaultIcon;
             this.lore = new ArrayList<>();
             this.sort = 0;
+            this.rarity = null;
         } else {
             this.created = base.created();
             this.displayName = base.displayName();
             this.icon = base.icon();
             this.lore = new ArrayList<>(base.lore());
             this.sort = base.sort();
+            this.rarity = base.rarity();
         }
     }
 
     public Title toTitle(String titleFormat) {
-        return new Title(id, displayName, icon, lore, sort, created, titleFormat);
+        return new Title(id, displayName, icon, lore, sort, created, titleFormat, null, rarity);
     }
 
     public UUID editor() { return editor; }

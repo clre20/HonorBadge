@@ -70,6 +70,16 @@ HonorBadge 是一款專為 Paper 伺服器設計的稱號系統。管理員透�
 | `%honorbadge_count%` | 擁有的稱號數量 |
 | `%honorbadge_display%` | 有稱號顯示稱號，沒有則顯示 `display-fallback.default` |
 | `%honorbadge_display_<名稱>%` | 同上，沒有稱號時改用 `display-fallback.<名稱>` |
+| `%honorbadge_name_color%` | 玩家 ID 的顏色代碼：戴稱號時用稀有度的 `name-color`，沒戴時用身分（`group-name-colors`）的顏色 |
+| `%honorbadge_name_gradient%` | 已上色的玩家 ID：戴稱號時用稀有度的 `gradient` 漸層，沒戴時用身分顏色 |
+| `%honorbadge_badge%` | 徽章字元（材質包字型圖片）：戴稱號時依稀有度，沒戴時工作人員用 `badges.staff`、其他人用 `badges.none` |
+
+### 稀有度與身分（1.2.0）
+* 稱號檔（`data/<ID>.yml`）可以加 `rarity: <名稱>`，名稱對應 `config.yml` 的 `rarity` 區段（預設有 myth、legend、epic、rare、fun）。
+* 每種稀有度可以設定 `name-color`（稱號後面 ID 的顏色，頭頂名牌只能用 `&0`～`&f`）、`gradient`（`%honorbadge_name_gradient%` 的漸層，HEX 用冒號分隔）、`badge`（徽章字元）。
+* 戴了有稀有度的稱號時，`%honorbadge_title%`、`%honorbadge_display%` 結尾的 ID 顏色會改成稀有度的 `name-color`，TAB 頭頂名牌的 ID 就會跟著變色。
+* 沒戴稱號時，`%honorbadge_display%` 結尾會接上身分的 ID 顏色（`display-fallback-name-color`，預設開啟）。身分來自 `group-placeholder`，預設是 `%luckperms_primary_group_name%`。
+* 徽章圖片要另外做成材質包：字型 `minecraft:default` 加一個 bitmap provider，把 `\uE100`～`\uE106` 對應到 8×8 的圖片。
 
 ## 使用範例
 
@@ -217,6 +227,16 @@ The primary command for this plugin is `/honorbadge`.
 | `%honorbadge_count%` | Number of owned titles |
 | `%honorbadge_display%` | Title when equipped, otherwise `display-fallback.default` |
 | `%honorbadge_display_<name>%` | Same, but falls back to `display-fallback.<name>` |
+| `%honorbadge_name_color%` | Color code for the player name: the rarity `name-color` when a title is worn, otherwise the group color (`group-name-colors`) |
+| `%honorbadge_name_gradient%` | The colored player name: the rarity `gradient` when a title is worn, otherwise the group color |
+| `%honorbadge_badge%` | Badge glyph (a resource-pack font image): by rarity when a title is worn, otherwise `badges.staff` for staff groups and `badges.none` for everyone else |
+
+### Rarities and groups (1.2.0)
+* Title files (`data/<ID>.yml`) can have `rarity: <name>`, matching the `rarity` section of `config.yml` (myth, legend, epic, rare and fun by default).
+* Each rarity sets `name-color` (the name color after the title; nametags only support `&0`–`&f`), `gradient` (for `%honorbadge_name_gradient%`, HEX colors separated by colons) and `badge` (the badge glyph).
+* With a rarity title worn, `%honorbadge_title%` and `%honorbadge_display%` end with the rarity `name-color`, so the TAB nametag name follows it.
+* Without a title, `%honorbadge_display%` ends with the group name color (`display-fallback-name-color`, on by default). The group comes from `group-placeholder`, `%luckperms_primary_group_name%` by default.
+* The badge images need a resource pack: add a bitmap provider to the `minecraft:default` font mapping `\uE100`–`\uE106` to 8×8 images.
 
 ## Usage Examples
 
